@@ -2,13 +2,29 @@
 # mount or copy models/dental-yolo.pt onto the server separately.
 FROM python:3.11-slim
 
+# OpenCV / Ultralytics need these shared libs (slim image lacks them).
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        libglib2.0-0 \
+        libgl1 \
+        libxcb1 \
+        libsm6 \
+        libxext6 \
+        libxrender1 \
+        libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PORT=8000
+    PORT=8000 \
+    # Prefer CPU wheels when Contabo has no GPU
+    YOLO_MODEL_PATH=./models/dental-yolo.pt
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# CPU torch first so ultralytics does not pull multi-GB CUDA packages.
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY rag ./rag
