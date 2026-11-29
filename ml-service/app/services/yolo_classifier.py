@@ -104,9 +104,12 @@ class YoloClassifier:
         # Detection / segmentation boxes
         if getattr(result, "boxes", None) is not None and len(result.boxes) > 0:
             names = result.names or {}
+            min_conf = float(self.confidence)
             for box in result.boxes:
                 cls_id = int(box.cls.item())
                 conf = float(box.conf.item())
+                if conf < min_conf:
+                    continue
                 label = names.get(cls_id, str(cls_id))
                 xyxy = [float(v) for v in box.xyxy[0].tolist()]
                 detections.append(
@@ -116,6 +119,13 @@ class YoloClassifier:
                         "bbox": xyxy,
                     }
                 )
+            if not detections:
+                return {
+                    "class": "unknown",
+                    "confidence": 0.0,
+                    "model": self._model_name,
+                    "detections": [],
+                }
             top = max(detections, key=lambda d: d["confidence"])
             return {
                 "class": top["class"],
@@ -131,6 +141,13 @@ class YoloClassifier:
             conf = float(probs.top1conf)
             names = result.names or {}
             label = names.get(top1, str(top1))
+            if conf < float(self.confidence):
+                return {
+                    "class": "unknown",
+                    "confidence": 0.0,
+                    "model": self._model_name,
+                    "detections": [],
+                }
             return {
                 "class": label,
                 "confidence": conf,

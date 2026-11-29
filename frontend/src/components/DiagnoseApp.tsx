@@ -89,7 +89,10 @@ export function DiagnoseApp() {
     if (file) analyze(file);
   };
 
-  const detections = result?.classification.detections ?? [];
+  // Only show boxes at or above 50% confidence (low-conf YOLO hits are ignored).
+  const detections = (result?.classification.detections ?? []).filter(
+    (d) => d.confidence >= 0.5,
+  );
   const loading = busy || pending;
 
   return (

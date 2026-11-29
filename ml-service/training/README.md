@@ -1,4 +1,4 @@
-# YOLO training (Dental NEU AI)
+﻿# YOLO training (Dental NEU AI)
 
 Train a 14-class panoramic detector, then point the FastAPI service at the resulting `.pt`.
 
@@ -81,7 +81,7 @@ cp runs/detect/dental/weights/best.pt models/dental-yolo.pt
 
 ```bash
 YOLO_MODEL_PATH=./models/dental-yolo.pt
-YOLO_CONFIDENCE=0.25
+YOLO_CONFIDENCE=0.50
 DEVICE=cpu
 ```
 

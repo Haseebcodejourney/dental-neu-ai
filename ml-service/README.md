@@ -1,4 +1,4 @@
-# Dental NEU AI — ML Service
+﻿# Dental NEU AI — ML Service
 
 FastAPI service for CV classification and class-aligned RAG diagnosis grounded on our trained YOLO.
 
@@ -55,7 +55,7 @@ When you have a trained Ultralytics weight:
 2. Set in `.env`:
    ```bash
    YOLO_MODEL_PATH=./models/dental-yolo.pt
-   YOLO_CONFIDENCE=0.25
+   YOLO_CONFIDENCE=0.50
    DEVICE=cpu   # or cuda:0
    ```
 3. Restart uvicorn. The service loads the model once and uses it for `/classify`.
