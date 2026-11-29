@@ -55,10 +55,14 @@ When you have a trained Ultralytics weight:
 2. Set in `.env`:
    ```bash
    YOLO_MODEL_PATH=./models/dental-yolo.pt
-   YOLO_CONFIDENCE=0.50
+   YOLO_CONFIDENCE=0.55
+   # Optional per-class floors (unset → Obturation 0.65, Impacted tooth 0.50):
+   # YOLO_CLASS_CONFIDENCE=Obturation:0.65,Impacted tooth:0.50
    DEVICE=cpu   # or cuda:0
    ```
 3. Restart uvicorn. The service loads the model once and uses it for `/classify`.
+   Detections below `YOLO_CONFIDENCE` (or the class override) are omitted from
+   `/classify` results and from `/diagnose` narrative text.
 
 ## Class-aligned RAG PDFs
 

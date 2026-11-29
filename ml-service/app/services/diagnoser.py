@@ -13,6 +13,7 @@ import logging
 from typing import Any, Iterable
 
 from app.core.config import settings
+from app.services.confidence import filter_detections
 from app.services.rag_retriever import retrieve_citations
 
 logger = logging.getLogger(__name__)
@@ -21,26 +22,6 @@ LOCAL_MODEL = "dental-yolo+rag"
 CLAUDE_MODEL = "claude-sonnet-4-20250514"
 _MAX_DETECTION_LINES = 24
 _MAX_PASSAGE_CHARS = 500
-# Ignore weak boxes in diagnosis narrative (and detection-driven query hints).
-# RAG retrieval for the primary class is unchanged.
-_MIN_DETECTION_CONFIDENCE = 0.50
-
-
-def _high_confidence_detections(
-    detections: list[dict[str, Any]] | None,
-    *,
-    min_confidence: float = _MIN_DETECTION_CONFIDENCE,
-) -> list[dict[str, Any]]:
-    """Keep only detections with confidence >= min_confidence (default 50%)."""
-    out: list[dict[str, Any]] = []
-    for det in detections or []:
-        try:
-            conf = float(det.get("confidence"))  # type: ignore[arg-type]
-        except (TypeError, ValueError):
-            continue
-        if conf >= min_confidence:
-            out.append(det)
-    return out
 
 
 def diagnose(
@@ -55,7 +36,8 @@ def diagnose(
     """Return { diagnosis, citations[], model } for POST /diagnose."""
     _ = image_id  # reserved for grounded multimodal calls later
 
-    det_list = _high_confidence_detections(detections)
+    # Global / per-class YOLO floors; RAG for the primary class is unchanged.
+    det_list = filter_detections(detections)
     # Primary class still drives RAG; only high-conf extras influence query hints.
     extra_classes = _unique_classes(disease_class, det_list)
     query = _build_query(disease_class, det_list)

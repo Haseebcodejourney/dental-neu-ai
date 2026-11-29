@@ -89,10 +89,8 @@ export function DiagnoseApp() {
     if (file) analyze(file);
   };
 
-  // Only show boxes at or above 50% confidence (low-conf YOLO hits are ignored).
-  const detections = (result?.classification.detections ?? []).filter(
-    (d) => d.confidence >= 0.5,
-  );
+  // ML already drops boxes below YOLO_CONFIDENCE / per-class floors.
+  const detections = result?.classification.detections ?? [];
   const loading = busy || pending;
 
   return (
