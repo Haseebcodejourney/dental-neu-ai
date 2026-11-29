@@ -42,22 +42,28 @@ If Contabo still has an older panel key whose **private** key is not on this PC,
 
 ## Server install (once SSH works)
 
-```bash
-# Docker Engine + Compose plugin
-apt-get update && apt-get install -y ca-certificates curl git
-curl -fsSL https://get.docker.com | sh
+This Contabo box (**vmi3786753**) already runs **host nginx** + other apps on `:80`/`:443`.  
+Use the **shared** compose override (binds FE/BE to localhost `3050`/`3051`) — do **not** start the compose `proxy` on port 80.
 
+```bash
 git clone https://github.com/Haseebcodejourney/dental-neu-ai.git /opt/dental-neu-ai
 cd /opt/dental-neu-ai
-git checkout <deploy-branch-or-main>
+git checkout cursor/contabo-deploy-6752   # or main after merge
 
 cp deploy/.env.prod.example deploy/.env.prod
-# edit deploy/.env.prod — set POSTGRES_PASSWORD and CORS_ORIGINS
+# set POSTGRES_PASSWORD (strong) and CORS_ORIGINS=http://13.140.160.31
 
-docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env.prod up -d --build
+docker compose \
+  -f deploy/docker-compose.prod.yml \
+  -f deploy/docker-compose.contabo-shared.yml \
+  --env-file deploy/.env.prod up -d --build
+
+cp deploy/nginx/host-ip.conf /etc/nginx/sites-available/dental-neu-ai-ip
+ln -sf /etc/nginx/sites-available/dental-neu-ai-ip /etc/nginx/sites-enabled/dental-neu-ai-ip
+nginx -t && systemctl reload nginx
 ```
 
-Contabo firewall: allow **TCP 22** and **TCP 80** (443 later for HTTPS).
+Contabo firewall: allow **TCP 22** and **TCP 80** (443 later for HTTPS / domain).
 
 ### Optional ML service
 
