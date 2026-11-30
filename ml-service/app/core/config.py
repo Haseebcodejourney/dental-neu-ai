@@ -15,7 +15,7 @@ class Settings:
     # Drop boxes below this score (default 55%) so UI/diagnosis ignore weak hits.
     # Override anytime via YOLO_CONFIDENCE without code changes.
     yolo_confidence: float = float(os.getenv("YOLO_CONFIDENCE", "0.55"))
-    # Optional per-class floors, e.g. Obturation:0.65,Impacted tooth:0.50
+    # Optional per-class floors, e.g. Obturation:0.55,Impacted tooth:0.50
     # Unset → built-in defaults; none/- /empty → global only. See confidence.py.
     yolo_class_confidence: str | None = (
         None

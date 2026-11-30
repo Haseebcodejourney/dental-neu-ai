@@ -82,7 +82,7 @@ cp runs/detect/dental/weights/best.pt models/dental-yolo.pt
 ```bash
 YOLO_MODEL_PATH=./models/dental-yolo.pt
 YOLO_CONFIDENCE=0.55
-# YOLO_CLASS_CONFIDENCE=Obturation:0.65,Impacted tooth:0.50
+# YOLO_CLASS_CONFIDENCE=Obturation:0.55,Impacted tooth:0.50
 DEVICE=cpu
 ```
 

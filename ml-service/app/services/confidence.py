@@ -4,11 +4,11 @@ Global floor: YOLO_CONFIDENCE (default 0.55).
 Optional per-class overrides: YOLO_CLASS_CONFIDENCE.
 
 Format for YOLO_CLASS_CONFIDENCE (either):
-  Obturation:0.65,Impacted tooth:0.50
-  {"Obturation": 0.65, "Impacted tooth": 0.50}
+  Obturation:0.55,Impacted tooth:0.50
+  {"Obturation": 0.55, "Impacted tooth": 0.50}
 
-Unset env → built-in defaults (stricter Obturation, slightly looser Impacted tooth).
-Set to ``none`` / ``-`` / empty → global threshold only.
+Unset env → built-in defaults (Obturation aligned to global after Zenodo eval;
+slightly looser Impacted tooth). Set to ``none`` / ``-`` / empty → global only.
 """
 
 from __future__ import annotations
@@ -22,8 +22,10 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 # Applied when YOLO_CLASS_CONFIDENCE is unset.
+# Obturation 0.55 (was 0.65): Zenodo label-assisted A/B — R≈0.5% @0.65 → ~3.8% @0.55
+# with overall precision still ~0.90. Impacted tooth stays slightly below global.
 _DEFAULT_CLASS_THRESHOLDS: dict[str, float] = {
-    "Obturation": 0.65,
+    "Obturation": 0.55,
     "Impacted tooth": 0.50,
 }
 
