@@ -86,13 +86,16 @@ services:
     environment:
       PORT: 8000
       YOLO_MODEL_PATH: ${YOLO_MODEL_PATH:-./models/dental-yolo.pt}
-      YOLO_CONFIDENCE: ${YOLO_CONFIDENCE:-0.25}
+      YOLO_CONFIDENCE: ${YOLO_CONFIDENCE:-0.55}
+      YOLO_CLASS_CONFIDENCE: ${YOLO_CLASS_CONFIDENCE:-Obturation:0.55,Impacted tooth:0.50}
       DEVICE: ${DEVICE:-cpu}
       DIAGNOSIS_BACKEND: ${DIAGNOSIS_BACKEND:-local}
-      RAG_PDF_DIR: ./rag/pdfs
+      RAG_PDF_DIR: ${RAG_PDF_DIR:-./rag/pdfs}
     volumes:
       # Host path must contain dental-yolo.pt (not in git)
       - ${ML_MODELS_HOST_PATH:-../ml-service/models}:/app/models:ro
+      # Class-aligned OA PDFs (gitignored; sync to host rag/pdfs)
+      - ${ML_RAG_HOST_PATH:-../ml-service/rag/pdfs}:/app/rag/pdfs:ro
     networks:
       - dental
 
