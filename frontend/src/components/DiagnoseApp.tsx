@@ -89,6 +89,7 @@ export function DiagnoseApp() {
     if (file) analyze(file);
   };
 
+  // ML already drops boxes below YOLO_CONFIDENCE / per-class floors.
   const detections = result?.classification.detections ?? [];
   const loading = busy || pending;
 

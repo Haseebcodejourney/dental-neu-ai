@@ -8,6 +8,11 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import settings
+from app.services.confidence import (
+    filter_detections,
+    inference_conf_floor,
+    passes_threshold,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +34,7 @@ class YoloClassifier:
         device: str | None = None,
     ) -> None:
         self.model_path = (model_path if model_path is not None else settings.yolo_model_path).strip()
+        # Global default; per-class floors applied in _parse_results via confidence.py.
         self.confidence = (
             confidence if confidence is not None else settings.yolo_confidence
         )
@@ -78,9 +84,12 @@ class YoloClassifier:
             import numpy as np
 
             image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+            # Lowest configured floor so per-class lowers survive NMS;
+            # class-specific cuts happen in _parse_results.
+            predict_conf = min(float(self.confidence), inference_conf_floor())
             results = self._model.predict(
                 source=np.asarray(image),
-                conf=self.confidence,
+                conf=predict_conf,
                 device=self.device,
                 verbose=False,
             )
@@ -108,6 +117,8 @@ class YoloClassifier:
                 cls_id = int(box.cls.item())
                 conf = float(box.conf.item())
                 label = names.get(cls_id, str(cls_id))
+                if not passes_threshold(label, conf):
+                    continue
                 xyxy = [float(v) for v in box.xyxy[0].tolist()]
                 detections.append(
                     {
@@ -116,6 +127,14 @@ class YoloClassifier:
                         "bbox": xyxy,
                     }
                 )
+            detections = filter_detections(detections)
+            if not detections:
+                return {
+                    "class": "unknown",
+                    "confidence": 0.0,
+                    "model": self._model_name,
+                    "detections": [],
+                }
             top = max(detections, key=lambda d: d["confidence"])
             return {
                 "class": top["class"],
@@ -131,6 +150,13 @@ class YoloClassifier:
             conf = float(probs.top1conf)
             names = result.names or {}
             label = names.get(top1, str(top1))
+            if not passes_threshold(label, conf):
+                return {
+                    "class": "unknown",
+                    "confidence": 0.0,
+                    "model": self._model_name,
+                    "detections": [],
+                }
             return {
                 "class": label,
                 "confidence": conf,

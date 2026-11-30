@@ -13,6 +13,7 @@ import logging
 from typing import Any, Iterable
 
 from app.core.config import settings
+from app.services.confidence import filter_detections
 from app.services.rag_retriever import retrieve_citations
 
 logger = logging.getLogger(__name__)
@@ -35,7 +36,9 @@ def diagnose(
     """Return { diagnosis, citations[], model } for POST /diagnose."""
     _ = image_id  # reserved for grounded multimodal calls later
 
-    det_list = list(detections or [])
+    # Global / per-class YOLO floors; RAG for the primary class is unchanged.
+    det_list = filter_detections(detections)
+    # Primary class still drives RAG; only high-conf extras influence query hints.
     extra_classes = _unique_classes(disease_class, det_list)
     query = _build_query(disease_class, det_list)
     citations = retrieve_citations(
